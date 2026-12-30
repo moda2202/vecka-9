@@ -12,8 +12,8 @@ interface GuestbookEntry {
 
 // ==================== Data ====================
 
-
-const entries: GuestbookEntry[] = [];
+const STORAGE_KEY = "guestbookEntries";
+const entries: GuestbookEntry[] = loadEntries();
 
 
 
@@ -54,6 +54,7 @@ function deleteEntry( id : string): void{
     }
 
     entries.splice(index, 1);
+    saveEntries();
 
 }
 
@@ -141,6 +142,17 @@ function updateEmptyState(): void{
 
 // ==================== Local Storage ====================
 
+function saveEntries():void{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(entries))
+}
+
+function loadEntries(): GuestbookEntry[]{
+    const savedData = localStorage.getItem(STORAGE_KEY);
+    if(savedData === null){
+        return [];
+    }
+    return JSON.parse(savedData);
+}
 // ==================== Event Listeners ====================
 
 
@@ -164,6 +176,7 @@ guestbookForm.addEventListener("submit", (event)=>{
     
 
     entries.push(newEntry);
+    saveEntries();
 
     renderEntries(entryList);
     guestbookForm.reset();
@@ -172,3 +185,5 @@ guestbookForm.addEventListener("submit", (event)=>{
 })
 
 // ==================== Initialization ====================
+
+renderEntries(entryList);
